@@ -21,6 +21,11 @@ fuel consumption.
 - **Baseline entries:** the first fill-up, and any fill-up after a missed one,
   show N/A for mileage (null, never zero). They anchor the next calculation.
 - Averages skip baseline entries.
+- The user may enter distance ridden (KM ran) instead of an odometer reading.
+  The system converts it: odometer = previous odometer + KM ran, and stores an
+  ordinary odometer reading.
+- A baseline is set only through an explicit action on the bike ("Forgot to log
+  a fill-up" / "Set baseline"), never a checkbox on every entry.
 
 ## 3. Ownership
 Hierarchy: User -> Garage -> Bike.
@@ -42,7 +47,10 @@ Hierarchy: User -> Garage -> Bike.
 1. The user fills the tank to full.
 2. The user enters the odometer reading and liters added (typed in Milestone 1)
    and confirms the tank was filled to full.
-3. The system rejects an odometer lower than the previous reading.
+3. The system validates the entry: liters must be greater than zero, and the
+   odometer must be greater than the previous reading. A lower odometer
+   triggers the question "Is this the distance ridden (KM ran)?" If yes, the
+   system computes odometer = previous odometer + KM ran.
 4. The system finds the previous fill-up for that bike.
 5. The system calculates mileage using the formula above. For a baseline
    entry it saves the reading and shows N/A.
@@ -53,7 +61,7 @@ Hierarchy: User -> Garage -> Bike.
 ## 5. Scope by milestone
 | Milestone | Included | Not yet |
 |---|---|---|
-| 1 | Bikes, fill-ups, typed input, mileage calculation, tests | Photos, auth, UI polish |
+| 1 | Bikes, fill-ups, typed input, validation, KM-ran conversion, mileage calculation, tests | Photos, auth, UI  (the confirm prompt arrives with web pages in Milestone 2) |
 | 2 | Web pages, ownership checks | Real login |
 | 3 | Maintenance records and due-date logic | Notification delivery |
 | 4 | Photo input (OCR) with a confirm screen | |
@@ -69,10 +77,13 @@ Hierarchy: User -> Garage -> Bike.
 - The PIN is a second login step after username and password.
 - Milestone 1 runs on my own machine. Exposing a home network is risky.
   GitHub stores the code but cannot run the backend, so it is not the host.
+- KM-ran entry is part of Milestone 1, converted to an odometer value on save.
+- The baseline flag is set by an explicit user action, not per entry.
+- Invalid input (zero or negative liters, an odometer that is equal to or lower
+  than the previous one) is rejected with a clear message.
 
 ## 7. Open questions
-- Missed-fill-up trigger: a user-ticked "missed a fill-up" checkbox that marks
-  the entry as a baseline. Deferred until after Milestone 1.
+- Numeric type for liters: Decimal or float? Decide when writing the models.
 - Average with no real values (every entry is a baseline): what does it
   return? Decide before writing the average.
 - Current odometer is derived from the latest reading. Confirm this, or store
@@ -80,7 +91,6 @@ Hierarchy: User -> Garage -> Bike.
 - Hosting for multiple users is decided later.
 
 ## 8. Future ideas (after Milestone 1)
-- KM-ran entry, converted to an odometer value on save
 - Plausibility warning for unusually high mileage
 - Audit trail for edited readings
 - Map of preferred gas stations
